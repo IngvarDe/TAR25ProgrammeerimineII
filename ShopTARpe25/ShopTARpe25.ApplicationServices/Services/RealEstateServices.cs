@@ -22,7 +22,7 @@ namespace ShopTARpe25.ApplicationServices.Services
             _fileServices = fileServices;
         }
 
-
+        //lubab sisestada negatiivset Area numbrit, aga me ei taha seda
         public async Task<RealEstate> Create(RealEstateDto dto)
         {
             RealEstate domain = new RealEstate();
@@ -70,6 +70,8 @@ namespace ShopTARpe25.ApplicationServices.Services
             return domain;
         }
 
+        //kui kasutatakse samal ajal ühte ja sama ankeeti, aga see on ära kustutatud,
+        //siis näitab veateadet.
         public async Task<RealEstate> DetailAsync(Guid id)
         {
             var result = await _context.Realestates
