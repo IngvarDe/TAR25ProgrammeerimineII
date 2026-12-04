@@ -1,5 +1,6 @@
 ﻿
 
+using Microsoft.EntityFrameworkCore;
 using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
 
@@ -240,11 +241,63 @@ namespace ShopTARpe25.RealEstateTest
 
         }
 
-            //Kasuta Assert.NotNull ja Assert.Null, et kontrollida, kas objekt leiti.
-            //Kasuta Assert.Equal, et kontrollida oodatud väärtusi.
-            //Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
-            //Kasuta Assert.ThrowsAsync<TException>, kui teenus peab vigase sisendi korral erindi viskama.
-            //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
+        //Kasuta Assert.NotNull ja Assert.Null, et kontrollida, kas objekt leiti.
+        //Kasuta Assert.Equal, et kontrollida oodatud väärtusi.
+        //Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
+        //Kasuta Assert.ThrowsAsync<TException>, kui teenus peab vigase sisendi korral erindi viskama.
+        //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
+
+
+        //[Fact]
+        //public async Task ShouldNot_CreateRealEstate_WhenRequiredDataIsNull()
+        //{
+        //    // Arrange
+        //    RealEstateDto dto = new()
+        //    {
+        //        Area = 50,
+        //        Address = null,
+        //        RoomNumber = 1,
+        //        BuildingType = null,
+        //    };
+        //    await Assert.ThrowsAsync<DbUpdateException>(async () =>
+        //    await Svc<IRealEstateServices>().Create(dto));
+        //}
+
+        [Fact]
+        public async Task Should_CreateRealEstate_WhenAreaIsInRange()
+        {
+            // Arrange
+            RealEstateDto dto = MockRealEstateData();
+
+            // Act
+            var result = await Svc<IRealEstateServices>().Create(dto);
+
+            // Assert
+            Assert.InRange(result.Area.Value, 1, 1000);
+        }
+
+        //teha test, kus kogu ankeedis on väärtused null ja lisada see andmebaasi
+        //NotNull
+
+        [Fact]
+        public async Task ShouldAddData_AddEmptyRealEstate()
+        {
+            //arrange
+            RealEstateDto dto = MockNullRealEstateData();
+
+            //act
+            var result = await Svc<IRealEstateServices>().Create(dto);
+
+            //assert
+            Assert.NotNull(result);
+        }
+
+        //kus alguses tehakse create ja siis detailAsync 
+        [Fact]
+        public async Task Should_ReturnRealEstate_WhenCorrectDataDetailAsync()
+        {
+
+        }
 
         private RealEstateDto MockRealEstateNegativeAreaData()
         {
