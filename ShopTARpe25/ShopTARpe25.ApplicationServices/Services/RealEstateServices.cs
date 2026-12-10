@@ -3,6 +3,7 @@ using ShopTARpe25.Core.Domain;
 using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
 using ShopTARpe25.Data;
+using ShopTARpe25.Data.Migrations;
 
 
 namespace ShopTARpe25.ApplicationServices.Services
@@ -26,6 +27,8 @@ namespace ShopTARpe25.ApplicationServices.Services
         public async Task<RealEstate> Create(RealEstateDto dto)
         {
             RealEstate domain = new RealEstate();
+            //var domain = await _context.Realestates
+                //.FirstOrDefaultAsync(x => x.Id == dto.Id);
 
             domain.Id = Guid.NewGuid();
             domain.Area = dto.Area;
@@ -50,6 +53,13 @@ namespace ShopTARpe25.ApplicationServices.Services
         public async Task<RealEstate> Update(RealEstateDto dto)
         {
             RealEstate domain = new RealEstate();
+            //var domain = await _context.Realestates
+            //.FirstOrDefaultAsync(x => x.Id == dto.Id);
+
+            if (domain == null)
+            {
+                throw new KeyNotFoundException();
+            }
 
             domain.Id = dto.Id;
             domain.Area = dto.Area;

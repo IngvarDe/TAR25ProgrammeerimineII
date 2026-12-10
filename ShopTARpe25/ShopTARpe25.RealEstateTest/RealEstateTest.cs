@@ -5,6 +5,7 @@ using ShopTARpe25.Core.Domain;
 using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
 using ShopTARpe25.Data;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ShopTARpe25.RealEstateTest
 {
@@ -461,6 +462,86 @@ namespace ShopTARpe25.RealEstateTest
             Assert.Equal(created.Id, deleted.Id);
             Assert.Equal(address, deleted.Address);
             Assert.Equal(roomNumber, deleted.RoomNumber);
+        }
+
+        //Theory
+        //see loob kinnisvara, leiab selle, uuendab välju, kontrollib muutunud väärtusi
+        //ja kustutab objekti
+        [Theory]
+        [InlineData("Tallinn", "Pärnu", 2, 4, 65.5, 120.0)]
+        [InlineData("Tartu", "Viljandi", 3, 5, 80.0, 145.5)]
+        [InlineData("Rakvere", "Haapsalu", 1, 2, 45.0, 70.0)]
+        public async Task Should_CreateFindUpdateAndDeleteRealEstate(
+            string originalLocation,
+            string updatedLocation,
+            int originalRoomNumber,
+            int updatedRoomNumber,
+            double originalArea,
+            double updatedArea)
+        {
+            // Arrange: loo algne kinnisvara
+            var dto = new RealEstateDto
+            {
+                Address = originalLocation,
+                RoomNumber = originalRoomNumber,
+                Area = originalArea,
+                BuildingType = "House"
+            };
+
+            // Act: loo ja leia objekt
+            var created = await Svc<IRealEstateServices>().Create(dto);
+            var found = await Svc<IRealEstateServices>()
+                .DetailAsync((Guid)created.Id);
+
+            // Koosta uuendamise DTO sama ID-ga
+            var updateDto = new RealEstateDto
+            {
+                Id = created.Id,
+                Address = updatedLocation,
+                RoomNumber = updatedRoomNumber,
+                Area = updatedArea,
+                BuildingType = "Apartment",
+                CreatedAt = created.CreatedAt
+            };
+
+            // Uuenda ning loe tulemus uuesti andmebaasist
+            var updated = await Svc<IRealEstateServices>().Update(updateDto);
+            var foundAfterUpdate = await Svc<IRealEstateServices>()
+                .DetailAsync((Guid)created.Id);
+
+            // Kustuta ja kontrolli, et objekt enam ei leitaks
+            var deleted = await Svc<IRealEstateServices>().Delete((Guid)created.Id);
+            var foundAfterDelete = await Svc<IRealEstateServices>()
+                .DetailAsync((Guid)created.Id);
+
+            // Assert: loomine ja leidmine
+            Assert.NotNull(created);
+            Assert.NotNull(found);
+            Assert.Equal(created.Id, found.Id);
+            Assert.Equal(originalLocation, found.Address);
+            Assert.Equal(originalRoomNumber, found.RoomNumber);
+            Assert.Equal(originalArea, found.Area);
+
+            // Assert: uuendamine muutis väärtusi
+            Assert.NotNull(updated);
+            Assert.Equal(created.Id, updated.Id);
+            Assert.NotEqual(originalLocation, updated.Address);
+            Assert.Equal(updatedLocation, updated.Address);
+            Assert.NotEqual(originalRoomNumber, updated.RoomNumber);
+            Assert.Equal(updatedRoomNumber, updated.RoomNumber);
+            Assert.Equal(updatedArea, updated.Area);
+            Assert.InRange(updated.RoomNumber, 1, 20);
+
+            // Assert: andmebaasist uuesti lugedes on uuendatud väärtused alles
+            Assert.NotNull(foundAfterUpdate);
+            Assert.Equal(updatedLocation, foundAfterUpdate.Address);
+            Assert.Equal(updatedRoomNumber, foundAfterUpdate.RoomNumber);
+            Assert.Equal(updatedArea, foundAfterUpdate.Area);
+
+            // Assert: kustutamine tagastas objekti ja eemaldas selle andmebaasist
+            Assert.NotNull(deleted);
+            Assert.Equal(created.Id, deleted.Id);
+            Assert.Null(foundAfterDelete);
         }
 
         private RealEstateDto MockRealEstateNegativeAreaData()
