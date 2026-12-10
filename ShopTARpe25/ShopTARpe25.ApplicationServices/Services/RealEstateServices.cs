@@ -52,9 +52,9 @@ namespace ShopTARpe25.ApplicationServices.Services
 
         public async Task<RealEstate> Update(RealEstateDto dto)
         {
-            RealEstate domain = new RealEstate();
-            //var domain = await _context.Realestates
-            //.FirstOrDefaultAsync(x => x.Id == dto.Id);
+            //RealEstate domain = new RealEstate();
+            var domain = await _context.Realestates
+                .FirstOrDefaultAsync(x => x.Id == dto.Id);
 
             if (domain == null)
             {
