@@ -467,6 +467,7 @@ namespace ShopTARpe25.RealEstateTest
         //Theory
         //see loob kinnisvara, leiab selle, uuendab välju, kontrollib muutunud väärtusi
         //ja kustutab objekti
+        //ei tööta
         [Theory]
         [InlineData("Tallinn", "Pärnu", 2, 4, 65.5, 120.0)]
         [InlineData("Tartu", "Viljandi", 3, 5, 80.0, 145.5)]
